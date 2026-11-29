@@ -38,9 +38,10 @@ git fetch -t origin
   exit 1
 }
 
-# Tag it and push it. The release workflow publishes the gem.
+# Push main before creating the release tag.
 rm -f $gem_name-*.gem
-git tag "$tag" &&
-  git push origin main && git push origin "$tag"
+git push origin refs/heads/main:refs/heads/main
+git tag "$tag"
+git push origin "refs/tags/$tag:refs/tags/$tag"
 
 echo "Pushed $tag. GitHub Actions publishes the gem: gh run list --workflow release.yml"
