@@ -14,7 +14,7 @@ cd $(dirname "$0")/..
 }
 
 # Make sure we're on the main branch.
-if [ "$(git symbolic-ref --quiet --short HEAD)" != main ]; then
+if [ "$(git symbolic-ref --quiet HEAD)" != refs/heads/main ]; then
   echo "Only release from the main branch."
   exit 1
 fi
