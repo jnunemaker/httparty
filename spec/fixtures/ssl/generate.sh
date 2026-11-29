@@ -11,8 +11,10 @@ mkdir generated
 # Generate the CA private key and certificate
 openssl req -batch -subj '/CN=INSECURE Test Certificate Authority' -newkey rsa:4096 -new -x509 -days 999999 -keyout generated/ca.key -nodes -out generated/ca.crt
 
-# Create symlinks for ssl_ca_path
-openssl generated
+# Name a copy of the CA by its subject hash, so generated/ works as an
+# ssl_ca_path. A copy, not `openssl rehash`'s symlink: a symlink in the gem
+# broke installs on Windows (#528).
+cp generated/ca.crt "generated/$(openssl x509 -hash -noout -in generated/ca.crt).0"
 
 # Generate the server private key and self-signed certificate
 openssl req -batch -subj '/CN=localhost' -newkey rsa:4096 -new -x509 -days 999999 -keyout generated/server.key -nodes -out generated/selfsigned.crt
