@@ -13,17 +13,17 @@ cd $(dirname "$0")/..
     exit 0
 }
 
+# Make sure we're on the main branch.
+if [ "$(git symbolic-ref --quiet --short HEAD)" != main ]; then
+  echo "Only release from the main branch."
+  exit 1
+fi
+
 gem_name=httparty
 
 # Build a new gem archive.
 rm -rf $gem_name-*.gem
 gem build -q $gem_name.gemspec
-
-# Make sure we're on the main branch.
-(git branch | grep -q '* main') || {
-  echo "Only release from the main branch."
-  exit 1
-}
 
 # Figure out what version we're releasing.
 tag=v`ls $gem_name-*.gem | sed "s/^$gem_name-\(.*\)\.gem$/\1/"`
