@@ -15,9 +15,12 @@ RSpec.describe 'script/release when pushing main fails' do
         case "$*" in
           branch) echo '* main' ;;
           'symbolic-ref --quiet HEAD') echo refs/heads/main ;;
+          'rev-parse --verify refs/heads/main') echo 0123456789012345678901234567890123456789 ;;
           'fetch -t origin'|'tag -l') ;;
-          'tag v99.0.0') echo 'unexpected release tag' >&2 ;;
-          'push origin refs/heads/main:refs/heads/main') echo 'main push rejected' >&2; exit 1 ;;
+          'tag v99.0.0'*) echo 'unexpected release tag' >&2 ;;
+          'push origin 0123456789012345678901234567890123456789:refs/heads/main')
+            echo 'main push rejected' >&2
+            exit 1 ;;
           *) echo "unexpected git command: $*" >&2; exit 2 ;;
         esac
       SH

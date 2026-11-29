@@ -18,6 +18,7 @@ if [ "$(git symbolic-ref --quiet HEAD)" != refs/heads/main ]; then
   echo "Only release from the main branch."
   exit 1
 fi
+release_commit=$(git rev-parse --verify refs/heads/main)
 
 gem_name=httparty
 
@@ -40,8 +41,8 @@ git fetch -t origin
 
 # Push main before creating the release tag.
 rm -f $gem_name-*.gem
-git push origin refs/heads/main:refs/heads/main
-git tag "$tag"
+git push origin "$release_commit:refs/heads/main"
+git tag "$tag" "$release_commit"
 git push origin "refs/tags/$tag:refs/tags/$tag"
 
 echo "Pushed $tag. GitHub Actions publishes the gem: gh run list --workflow release.yml"
