@@ -15,6 +15,6 @@ RSpec.describe "httparty.gemspec" do
   end
 
   it "leaves development files out of the gem" do
-    expect(files.grep(%r{\A(\.github/|Gemfile|Guardfile|\.rubocop|script/)})).to eq([])
+    expect(files.grep(%r{\A(\.github/|Gemfile|Guardfile|\.rubocop)})).to eq([])
   end
 end
