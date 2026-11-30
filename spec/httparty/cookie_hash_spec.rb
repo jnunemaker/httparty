@@ -47,6 +47,11 @@ RSpec.describe HTTParty::CookieHash do
         @cookie_hash.add_cookies("first=one; domain=mydomain.com; path=/; ; SameSite; Secure")
         expect(@cookie_hash.keys).to include(:first, :domain, :path, :SameSite, :Secure)
       end
+
+      it "should split cookies without a space after the semicolon" do
+        @cookie_hash.add_cookies("first=one;second=two;  third=three;")
+        expect(@cookie_hash).to eq(first: 'one', second: 'two', third: 'three')
+      end
     end
 
     describe 'with other class' do
@@ -97,6 +102,18 @@ RSpec.describe HTTParty::CookieHash do
       expect(cookie_hash.to_cookie_string).to eq("session=abc")
 
       cookie_hash.add_cookies("max-age" => "3600")
+      expect(cookie_hash.to_cookie_string).to eq("session=abc")
+    end
+
+    it "should not include the Partitioned attribute" do
+      cookie_hash = HTTParty::CookieHash.new
+      cookie_hash.add_cookies("session=abc; Path=/; Secure; SameSite=None; Partitioned")
+      expect(cookie_hash.to_cookie_string).to eq("session=abc")
+    end
+
+    it "should not include attributes that have no space before them" do
+      cookie_hash = HTTParty::CookieHash.new
+      cookie_hash.add_cookies("session=abc;Path=/;HttpOnly")
       expect(cookie_hash.to_cookie_string).to eq("session=abc")
     end
 
