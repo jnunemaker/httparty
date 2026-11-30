@@ -27,7 +27,7 @@ Gem::Specification.new do |s|
   # Separate pathspecs, not {test,spec,features}/*: backticks run /bin/sh,
   # and dash (the /bin/sh on Debian and Ubuntu) doesn't expand braces.
   test_files = `git ls-files -- test spec features`.split("\n")
-  dev_files = `git ls-files -- .github Gemfile Guardfile '.rubocop*' script`.split("\n")
+  dev_files = `git ls-files -- .github Gemfile Guardfile '.rubocop*'`.split("\n")
 
   s.files         = all_files - test_files - dev_files
   s.executables   = `git ls-files -- bin/*`.split("\n").map { |f| File.basename(f) }

@@ -10,7 +10,14 @@
 ## Releasing
 
 1. Bump `lib/httparty/version.rb` and merge to `main`.
-2. On an up-to-date `main`: `script/release`. It builds the gem to read the version, checks the tag doesn't exist, then tags `vX.Y.Z` and pushes `main` and the tag. It does not push to RubyGems.
-3. The tag runs `.github/workflows/release.yml`, which builds the gem, fails if the tag doesn't match the gem version, publishes it to RubyGems via trusted publishing (no API key or OTP), and creates the GitHub Release with notes generated from merged PRs. Check it with `gh run list --workflow release.yml`.
+2. Tag the release commit on `origin/main` and push the tag. Replace `vX.Y.Z` with the version in `lib/httparty/version.rb` at that commit.
+
+   ```sh
+   git fetch origin main
+   git tag vX.Y.Z origin/main
+   git push origin refs/tags/vX.Y.Z
+   ```
+
+3. The tag triggers the [release workflow](.github/workflows/release.yml). It builds the gem, verifies that the version matches the tag, publishes to RubyGems via Trusted Publishing, and creates the GitHub Release with generated notes. Check it with `gh run list --workflow release.yml`.
 
 `Changelog.md` points to GitHub Releases for everything since 0.22; don't add entries to it.

@@ -2,7 +2,7 @@
 
 * Contributions will not be accepted without tests.
 * Please post unconfirmed bugs to GitHub Discussions first: https://github.com/jnunemaker/httparty/discussions
-* Don't change the version. The maintainers will handle that when they release.
+* Leave version bumps to the maintainers. See the [release instructions](AGENTS.md#releasing).
 * Always provide as much information and reproducibility as possible when filing an issue or submitting a pull request.
 
 ## Workflow
