@@ -131,8 +131,7 @@ module HTTParty
         chunk_size = [max_length, CHUNK_SIZE].min
         chunk = file.read(chunk_size)
         return nil if chunk.nil?
-        chunk.force_encoding(Encoding::BINARY) if chunk.respond_to?(:force_encoding)
-        chunk
+        chunk.encoding == Encoding::BINARY ? chunk : chunk.b
       end
 
       def build_part_header(key, value, is_file)
