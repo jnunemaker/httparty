@@ -124,9 +124,9 @@ module HTTParty
       def content_body(object)
         if file?(object)
           object = (file = object).read
-          object.force_encoding(Encoding::BINARY) if object.respond_to?(:force_encoding)
           file.rewind if file.respond_to?(:rewind)
-          object.to_s
+          object = object.to_s
+          object.encoding == Encoding::BINARY ? object : object.b
         else
           object.to_s.b
         end
