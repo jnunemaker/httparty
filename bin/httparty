@@ -7,6 +7,7 @@ $LOAD_PATH.unshift(File.join(File.dirname(__FILE__), "/../lib"))
 require "httparty"
 
 ACTIONS = %i[get post patch put delete head options move copy].freeze
+FORMATS = %i[plain csv json xml].freeze
 
 def usage_error(message)
   abort "#{message}\nUSAGE: #{$PROGRAM_NAME} [options] [url]"
@@ -26,7 +27,9 @@ parser = OptionParser.new do |o|
        "Output format to use instead of pretty-print ruby: " \
        "plain, csv, json or xml") do |f|
     usage_error "--format needs a value: plain, csv, json or xml" unless f
-    opts[:output_format] = f.downcase.to_sym
+    format = f.downcase.to_sym
+    usage_error "Unknown format #{f.inspect}, should be one of: plain, csv, json or xml" unless FORMATS.include?(format)
+    opts[:output_format] = format
   end
 
   o.on("-a",
