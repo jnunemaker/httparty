@@ -31,12 +31,12 @@ RSpec.describe 'httparty --format plain' do
       )
       load ARGV.shift
     RUBY
-    output, _error, status = Open3.capture3(
+    output, error, status = Open3.capture3(
       { 'HTTPARTY_TEST_BODY' => body, 'HTTPARTY_TEST_STATUS' => response_status.to_s },
       RbConfig.ruby, '-e', runner, '--', executable, '--format', 'plain', url
     )
 
-    expect(status).to be_success
+    expect(status).to be_success, "CLI failed:\n#{error}"
     expect(output).to eq("#{body}\n")
   end
 end
