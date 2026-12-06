@@ -39,10 +39,11 @@ module HTTParty
       normalized_keys = []
 
       if value.respond_to?(:to_ary)
-        if value.empty?
+        values = value.to_ary
+        if values.empty?
           normalized_keys << ["#{key}[]", '']
         else
-          normalized_keys = value.to_ary.flat_map do |element|
+          normalized_keys = values.flat_map do |element|
             normalize_keys("#{key}[]", element)
           end
         end
