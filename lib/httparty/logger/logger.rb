@@ -23,6 +23,7 @@ module HTTParty
     def self.build(logger, level, formatter)
       level ||= :info
       formatter ||= :apache
+      formatter = formatter.to_sym if formatter.is_a?(String)
 
       logger_klass = formatters[formatter] || Logger::ApacheFormatter
       logger_klass.new(logger, level)
