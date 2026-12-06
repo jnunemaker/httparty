@@ -121,6 +121,8 @@ else
   dump_headers(response) if opts[:verbose]
 
   case opts[:output_format]
+    when :plain
+      puts response.body
     when :json
       begin
         require 'json'
