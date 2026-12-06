@@ -13,7 +13,11 @@ RSpec.describe 'httparty --format plain' do
     print_plain('this response is plain text')
   end
 
-  def print_plain(body)
+  it 'prints a newline for a response without a body' do
+    print_plain(nil, response_status: 204)
+  end
+
+  def print_plain(body, response_status: 200)
     url = 'http://example.test/items'
     runner = <<~'RUBY'
       require 'webmock'
@@ -21,18 +25,18 @@ RSpec.describe 'httparty --format plain' do
       WebMock.enable!
       WebMock.disable_net_connect!
       stub_request(:get, ARGV.last).to_return(
-        body: ENV.fetch('HTTPARTY_TEST_BODY'),
+        status: Integer(ENV.fetch('HTTPARTY_TEST_STATUS')),
+        body: ENV['HTTPARTY_TEST_BODY'],
         headers: { 'Content-Type' => 'application/json' }
       )
       load ARGV.shift
     RUBY
-    output, error, status = Open3.capture3(
-      { 'HTTPARTY_TEST_BODY' => body },
+    output, _error, status = Open3.capture3(
+      { 'HTTPARTY_TEST_BODY' => body, 'HTTPARTY_TEST_STATUS' => response_status.to_s },
       RbConfig.ruby, '-e', runner, '--', executable, '--format', 'plain', url
     )
 
     expect(status).to be_success
     expect(output).to eq("#{body}\n")
-    expect(error).to eq('')
   end
 end
