@@ -136,6 +136,7 @@ module HTTParty
         super
       end
     end
+    ruby2_keywords :method_missing
 
     def throw_exception
       raise_on = @request.options[:raise_on]
