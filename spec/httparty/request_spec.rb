@@ -108,6 +108,12 @@ RSpec.describe HTTParty::Request do
           request = HTTParty::Request.new(Net::HTTP::Get, 'http://user1:pass1@example.com')
           expect(request.options[:basic_auth]).to eq({username: 'user1', password: 'pass1'})
         end
+
+        it "keeps colons in the password" do
+          uri = URI::HTTP.build(userinfo: 'user1:pa:ss:1', host: 'example.com')
+          request = HTTParty::Request.new(Net::HTTP::Get, uri.to_s)
+          expect(request.options[:basic_auth]).to eq({username: 'user1', password: 'pa:ss:1'})
+        end
       end
 
       context "when basic auth options was set explicitly" do

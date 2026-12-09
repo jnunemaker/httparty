@@ -482,7 +482,7 @@ module HTTParty
 
     def set_basic_auth_from_uri
       if path.userinfo
-        username, password = path.userinfo.split(':')
+        username, password = path.userinfo.split(':', 2)
         options[:basic_auth] = {username: username, password: password}
         @credentials_sent = true
       end
