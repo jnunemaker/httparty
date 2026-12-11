@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
 class HTTParty::CookieHash < Hash #:nodoc:
-  CLIENT_COOKIES = %w(path expires max-age domain secure httponly samesite)
+  CLIENT_COOKIES = %w(path expires max-age domain secure httponly samesite partitioned)
 
   def add_cookies(data)
     case data
     when Hash
       merge!(data)
     when String
-      data.split('; ').each do |cookie|
-        key, value = cookie.split('=', 2)
+      data.split(';').each do |cookie|
+        key, value = cookie.strip.split('=', 2)
         self[key.to_sym] = value if key
       end
     else
