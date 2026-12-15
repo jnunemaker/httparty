@@ -67,15 +67,24 @@ module Net
 
         header = header.gsub(/qop=(auth(?:-int)?)/, 'qop="\\1"')
 
-        header =~ /Digest (.*)/
-        params = {}
-        if $1
-          non_quoted = $1.gsub(/(\w+)="(.*?)"/) { params[$1] = $2 }
+        # Servers can send several challenges, which Net::HTTP joins with ", "
+        # ("Digest realm=..., Basic realm=..." or one Digest per algorithm).
+        # Split before each "Scheme name=" and answer a Digest one we can compute.
+        challenges = header.split(/,\s*(?=[\w-]+\s+[\w-]+=)/).grep(/\ADigest /).map do |challenge|
+          params = {}
+          non_quoted = challenge.delete_prefix('Digest ').gsub(/(\w+)="(.*?)"/) { params[$1] = $2 }
           non_quoted.gsub(/(\w+)=([^,]*)/) { params[$1] = $2 }
+          params
         end
+        params = challenges.find { |challenge| md5_algorithm?(challenge['algorithm']) } || challenges.first || {}
+
         # The server can offer a list, but the client has to answer with one.
         params['qop'] = 'auth' if params['qop'].to_s.split(',').map(&:strip).include?('auth')
         params
+      end
+
+      def md5_algorithm?(algorithm)
+        algorithm.to_s.empty? || %w[md5 md5-sess].include?(algorithm.downcase)
       end
 
       # Send back each cookie's name=value only. Attributes like Path and

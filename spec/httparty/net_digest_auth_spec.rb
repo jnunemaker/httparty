@@ -297,6 +297,38 @@ RSpec.describe Net::HTTPHeader::DigestAuthenticator do
     end
   end
 
+  context "with a Basic challenge after the Digest one" do
+    before do
+      @digest = setup_digest({
+        'www-authenticate' => 'Digest realm="myhost@testrealm.com", nonce="NONCE", qop="auth", Basic realm="other realm"'
+      })
+    end
+
+    it "should use the Digest challenge's realm" do
+      expect(authorization_header).to include('realm="myhost@testrealm.com"')
+      request_digest = "md5(md5(Mufasa:myhost@testrealm.com:Circle Of Life):NONCE:00000001:md5(deadbeef):auth:md5(GET:/dir/index.html))"
+      expect(authorization_header).to include(%(response="#{request_digest}"))
+    end
+  end
+
+  context "with a Digest challenge per algorithm" do
+    it "should answer the MD5 challenge when it comes first" do
+      @digest = setup_digest({
+        'www-authenticate' => 'Digest realm="myhost@testrealm.com", nonce="MD5NONCE", algorithm=MD5, Digest realm="myhost@testrealm.com", nonce="SHANONCE", algorithm=SHA-256'
+      })
+
+      expect(authorization_header).to include('nonce="MD5NONCE"', 'algorithm="MD5"')
+    end
+
+    it "should answer the MD5 challenge when SHA-256 comes first" do
+      @digest = setup_digest({
+        'www-authenticate' => 'Digest realm="myhost@testrealm.com", nonce="SHANONCE", algorithm=SHA-256, Digest realm="myhost@testrealm.com", nonce="MD5NONCE", algorithm=MD5'
+      })
+
+      expect(authorization_header).to include('nonce="MD5NONCE"', 'algorithm="MD5"')
+    end
+  end
+
   context "with algorithm specified" do
     before do
       @digest = setup_digest({
