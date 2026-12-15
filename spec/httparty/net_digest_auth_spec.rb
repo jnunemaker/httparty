@@ -326,6 +326,32 @@ RSpec.describe Net::HTTPHeader::DigestAuthenticator do
 
       expect(authorization_header).to include('nonce="MD5NONCE"', 'algorithm="MD5"')
     end
+
+    it "should match algorithm names in any case" do
+      @digest = setup_digest({
+        'www-authenticate' => 'Digest realm="myhost@testrealm.com", nonce="SHANONCE", algorithm=SHA-256, Digest realm="myhost@testrealm.com", nonce="MD5NONCE", algorithm=md5'
+      })
+
+      expect(authorization_header).to include('nonce="MD5NONCE"', 'algorithm="md5"')
+    end
+
+    it "should find a challenge with spaces around the equals sign" do
+      @digest = setup_digest({
+        'www-authenticate' => 'Basic realm="other realm", Digest stale = false, realm="myhost@testrealm.com", nonce="MD5NONCE"'
+      })
+
+      expect(authorization_header).to include('realm="myhost@testrealm.com"', 'nonce="MD5NONCE"')
+    end
+  end
+
+  context "with a comma in a quoted value" do
+    it "should keep the value whole" do
+      @digest = setup_digest({
+        'www-authenticate' => 'Digest realm="Accounts, Team id=42", nonce="NONCE"'
+      })
+
+      expect(authorization_header).to include('realm="Accounts, Team id=42"', 'nonce="NONCE"')
+    end
   end
 
   context "with algorithm specified" do

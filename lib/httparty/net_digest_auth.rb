@@ -69,8 +69,12 @@ module Net
 
         # Servers can send several challenges, which Net::HTTP joins with ", "
         # ("Digest realm=..., Basic realm=..." or one Digest per algorithm).
-        # Split before each "Scheme name=" and answer a Digest one we can compute.
-        challenges = header.split(/,\s*(?=[\w-]+\s+[\w-]+=)/).grep(/\ADigest /) do |challenge|
+        # Group the comma-separated parts (commas in quotes don't count) into
+        # challenges, each starting at "Scheme name=", and answer a Digest one
+        # we can compute.
+        parts = header.scan(/(?:"[^"]*"|[^,"])+/).map(&:strip)
+        challenges = parts.slice_before { |part| part =~ /\A[\w-]+\s+[\w-]+\s*=/ }.map { |c| c.join(', ') }
+        challenges = challenges.grep(/\ADigest /) do |challenge|
           params = {}
           non_quoted = challenge.delete_prefix('Digest ').gsub(/(\w+)="(.*?)"/) { params[$1] = $2 }
           non_quoted.gsub(/(\w+)=([^,]*)/) { params[$1] = $2 }
@@ -84,7 +88,7 @@ module Net
       end
 
       def md5_algorithm?(algorithm)
-        [nil, '', 'MD5', 'MD5-sess'].include?(algorithm)
+        algorithm.to_s.empty? || %w[md5 md5-sess].include?(algorithm.downcase)
       end
 
       # Send back each cookie's name=value only. Attributes like Path and
@@ -122,7 +126,7 @@ module Net
       end
 
       def use_md5_sess?
-        algorithm_present? && @response['algorithm'] == 'MD5-sess'
+        algorithm_present? && @response['algorithm'].casecmp?('MD5-sess')
       end
 
       def a1
