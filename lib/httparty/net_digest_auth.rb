@@ -70,14 +70,14 @@ module Net
         # Servers can send several challenges, which Net::HTTP joins with ", "
         # ("Digest realm=..., Basic realm=..." or one Digest per algorithm).
         # Group the comma-separated parts (commas in quotes don't count) into
-        # challenges, each starting at "Scheme name=", and answer a Digest one
-        # we can compute.
-        parts = header.scan(/(?:"[^"]*"|[^,"])+/).map(&:strip)
-        challenges = parts.slice_before { |part| part =~ /\A[\w-]+\s+[\w-]+\s*=/ }.map { |c| c.join(', ') }
+        # challenges, each starting at "Scheme " (a token and a space, not "name ="),
+        # and answer a Digest one we can compute.
+        parts = header.scan(/(?:"(?:\\.|[^"\\])*"|[^,"])+/).map(&:strip)
+        challenges = parts.slice_before { |part| part =~ /\A[\w-]+\s+(?![\s=])/ }.map { |c| c.join(', ') }
         challenges = challenges.grep(/\ADigest /) do |challenge|
           params = {}
-          non_quoted = challenge.delete_prefix('Digest ').gsub(/(\w+)="(.*?)"/) { params[$1] = $2 }
-          non_quoted.gsub(/(\w+)=([^,]*)/) { params[$1] = $2 }
+          non_quoted = challenge.delete_prefix('Digest ').gsub(/(\w+)\s*=\s*"((?:\\.|[^"\\])*)"/) { params[$1] = $2 }
+          non_quoted.gsub(/(\w+)\s*=\s*([^,]*)/) { params[$1] = $2 }
           params
         end
         params = challenges.find { |challenge| md5_algorithm?(challenge['algorithm']) } || challenges.first || {}

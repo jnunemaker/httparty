@@ -342,6 +342,22 @@ RSpec.describe Net::HTTPHeader::DigestAuthenticator do
 
       expect(authorization_header).to include('realm="myhost@testrealm.com"', 'nonce="MD5NONCE"')
     end
+
+    it "should read an algorithm with spaces around the equals sign" do
+      @digest = setup_digest({
+        'www-authenticate' => 'Digest algorithm = SHA-256, realm="myhost@testrealm.com", nonce="SHANONCE", Digest realm="myhost@testrealm.com", nonce="MD5NONCE", algorithm=MD5'
+      })
+
+      expect(authorization_header).to include('nonce="MD5NONCE"', 'algorithm="MD5"')
+    end
+
+    it "should find the Digest challenge after a realm with an escaped quote" do
+      @digest = setup_digest({
+        'www-authenticate' => 'Basic realm="say \"hi\", ok", Digest realm="myhost@testrealm.com", nonce="MD5NONCE"'
+      })
+
+      expect(authorization_header).to include('realm="myhost@testrealm.com"', 'nonce="MD5NONCE"')
+    end
   end
 
   context "with a comma in a quoted value" do
