@@ -116,13 +116,11 @@ begin
 rescue URI::InvalidURIError, HTTParty::UnsupportedURIScheme => e
   usage_error "Invalid URL #{ARGV.first}: #{e.message}"
 end
+dump_headers(response) if opts[:verbose]
+
 if opts[:output_format].nil?
-  dump_headers(response) if opts[:verbose]
   pp response
 else
-  print_format = opts[:output_format]
-  dump_headers(response) if opts[:verbose]
-
   case opts[:output_format]
     when :plain
       puts response.body
@@ -130,8 +128,6 @@ else
       begin
         require 'json'
         puts JSON.pretty_generate(response.parsed_response)
-      rescue LoadError
-        puts YAML.dump(response)
       rescue JSON::JSONError
         puts response.inspect
       end
@@ -142,8 +138,6 @@ else
     when :csv
       require 'csv'
       puts CSV.parse(response.body).map(&:to_s)
-    else
-      puts response
   end
 end
 exit false if opts[:response_code] && response.code >= 400
