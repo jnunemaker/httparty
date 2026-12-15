@@ -70,7 +70,7 @@ module Net
         # Servers can send several challenges, which Net::HTTP joins with ", "
         # ("Digest realm=..., Basic realm=..." or one Digest per algorithm).
         # Split before each "Scheme name=" and answer a Digest one we can compute.
-        challenges = header.split(/,\s*(?=[\w-]+\s+[\w-]+=)/).grep(/\ADigest /).map do |challenge|
+        challenges = header.split(/,\s*(?=[\w-]+\s+[\w-]+=)/).grep(/\ADigest /) do |challenge|
           params = {}
           non_quoted = challenge.delete_prefix('Digest ').gsub(/(\w+)="(.*?)"/) { params[$1] = $2 }
           non_quoted.gsub(/(\w+)=([^,]*)/) { params[$1] = $2 }
@@ -84,7 +84,7 @@ module Net
       end
 
       def md5_algorithm?(algorithm)
-        algorithm.to_s.empty? || %w[md5 md5-sess].include?(algorithm.downcase)
+        [nil, '', 'MD5', 'MD5-sess'].include?(algorithm)
       end
 
       # Send back each cookie's name=value only. Attributes like Path and

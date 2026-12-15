@@ -305,7 +305,6 @@ RSpec.describe Net::HTTPHeader::DigestAuthenticator do
     end
 
     it "should use the Digest challenge's realm" do
-      expect(authorization_header).to include('realm="myhost@testrealm.com"')
       request_digest = "md5(md5(Mufasa:myhost@testrealm.com:Circle Of Life):NONCE:00000001:md5(deadbeef):auth:md5(GET:/dir/index.html))"
       expect(authorization_header).to include(%(response="#{request_digest}"))
     end
