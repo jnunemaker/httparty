@@ -116,12 +116,11 @@ begin
 rescue URI::InvalidURIError, HTTParty::UnsupportedURIScheme => e
   usage_error "Invalid URL #{ARGV.first}: #{e.message}"
 end
+dump_headers(response) if opts[:verbose]
+
 if opts[:output_format].nil?
-  dump_headers(response) if opts[:verbose]
   pp response
 else
-  dump_headers(response) if opts[:verbose]
-
   case opts[:output_format]
     when :plain
       puts response.body
