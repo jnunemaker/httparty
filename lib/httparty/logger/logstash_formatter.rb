@@ -32,7 +32,7 @@ module HTTParty
           'http_method' => http_method,
           'message' => message,
           'path' => path,
-          'response_code' => response.code,
+          'response_code' => response.code.to_i,
           'severity' => level,
           'tags' => [TAG_NAME],
         }.to_json

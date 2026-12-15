@@ -43,5 +43,11 @@ RSpec.describe HTTParty::Logger::LogstashFormatter do
 
       subject.format(request_double, response_double)
     end
+
+    it "logs a redirect's code as a number, like the final response's" do
+      redirect = Net::HTTPFound.new('1.1', '302', 'Found')
+
+      subject.format(request_double, redirect)
+    end
   end
 end
