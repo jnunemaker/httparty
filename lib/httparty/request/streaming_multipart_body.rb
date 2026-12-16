@@ -11,7 +11,6 @@ module HTTParty
         @boundary = boundary
         @part_index = 0
         @state = :header
-        @current_file = nil
         @header_buffer = nil
         @header_offset = 0
         @footer_sent = false
@@ -41,7 +40,6 @@ module HTTParty
       def rewind
         @part_index = 0
         @state = :header
-        @current_file = nil
         @header_buffer = nil
         @header_offset = 0
         @footer_sent = false
@@ -117,7 +115,6 @@ module HTTParty
             return chunk
           else
             value.rewind if value.respond_to?(:rewind)
-            @current_file = nil
             @state = :newline
             return nil
           end
