@@ -311,10 +311,10 @@ RSpec.describe Net::HTTPHeader::DigestAuthenticator do
     end
   end
 
-  context "with a tab before a Basic challenge" do
+  context "with tabs between challenges" do
     before do
       @digest = setup_digest({
-        'www-authenticate' => %(Digest realm="myhost@testrealm.com", nonce="NONCE", qop="auth",\tBasic realm="fallback")
+        'www-authenticate' => %(Basic realm="first",\tDigest realm="myhost@testrealm.com", nonce="NONCE", qop="auth",\tBasic realm="fallback")
       })
     end
 
