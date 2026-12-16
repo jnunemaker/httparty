@@ -284,7 +284,7 @@ end
 
 ## Proxies
 
-Send requests through an HTTP proxy with the `http_proxy` class method or the `http_proxy*` request options. The user and password are optional, and request options take precedence over the class's.
+Send requests through an HTTP proxy with the `http_proxy` class method or the `http_proxy*` request options. The user and password are optional. Each request option overrides only its own class setting, so a request that switches proxies should pass all four, using `nil` for no user and password.
 
 ```ruby
 # One request
@@ -302,7 +302,7 @@ class Client
 end
 ```
 
-With neither set, Net::HTTP uses the proxy in the `http_proxy` environment variable (or `HTTP_PROXY`), such as `http://proxy.example.com:8080`, for `https` URLs too; it doesn't read `https_proxy`. A user and password in that URL are sent to the proxy (on Ruby 2.7, only on Linux, macOS and FreeBSD). Requests go direct to hosts listed in `no_proxy` (comma-separated; `example.com` also covers `api.example.com`) and to hosts that resolve to a loopback address, such as `localhost`. `no_proxy` doesn't apply to a proxy set with `http_proxy` or `http_proxyaddr`.
+With neither set, Net::HTTP uses the proxy in the `http_proxy` environment variable (or `HTTP_PROXY`), such as `http://proxy.example.com:8080`, for `https` URLs too; it doesn't read `https_proxy`. A user and password in that URL are sent to the proxy (net-http before 0.3 sends them only on Linux, macOS and FreeBSD). Requests go direct to hosts listed in `no_proxy` (comma-separated; `example.com` also covers `api.example.com`) and to hosts that resolve to `127.x.x.x` or `::1`, such as `localhost`. `no_proxy` doesn't apply to a proxy set with `http_proxy` or `http_proxyaddr`.
 
 To ignore the environment's proxy, pass `nil` as the proxy address:
 
