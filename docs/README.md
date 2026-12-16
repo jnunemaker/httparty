@@ -7,6 +7,7 @@ Makes http fun again!
 - [File Uploads (Multipart)](#file-uploads-multipart)
 - [Working with SSL](#working-with-ssl)
 - [Timeouts and Retries](#timeouts-and-retries)
+- [Proxies](#proxies)
 
 ## Parsing JSON
 If the response Content Type is `application/json`, HTTParty will parse the response and return Ruby objects such as a hash or array. The default behavior for parsing JSON will return keys as strings. This can be suppressed with the `format` option. To get hash keys as symbols:
@@ -280,3 +281,40 @@ class Client
   default_options[:max_retries] = 0
 end
 ```
+
+## Proxies
+
+Send requests through an HTTP proxy with the `http_proxy` class method or the `http_proxy*` request options. The user and password are optional, and request options take precedence over the class's.
+
+```ruby
+# Every request a class makes
+class Client
+  include HTTParty
+  base_uri 'https://example.com'
+  http_proxy 'proxy.example.com', 8080, 'user', 'pass'
+end
+
+# One request
+HTTParty.get('https://example.com',
+  http_proxyaddr: 'proxy.example.com',
+  http_proxyport: 8080,
+  http_proxyuser: 'user',
+  http_proxypass: 'pass')
+```
+
+With neither set, Net::HTTP uses the proxy in the `http_proxy` environment variable (or `HTTP_PROXY`), such as `http://proxy.example.com:8080`, for `https` URLs too; it doesn't read `https_proxy`. A user and password in that URL are sent to the proxy (on Ruby 2.7, only on Linux, macOS and FreeBSD). Requests go direct to hosts listed in `no_proxy` (comma-separated; `example.com` also covers `api.example.com`) and to hosts that resolve to a loopback address, such as `localhost`.
+
+To ignore the environment's proxy, set `http_proxyaddr` to `nil`:
+
+```ruby
+# One request
+HTTParty.get('https://example.com', http_proxyaddr: nil)
+
+# Every request a class makes
+class Client
+  include HTTParty
+  http_proxy nil
+end
+```
+
+`no_proxy` only applies to the environment's proxy, not to one set with `http_proxy` or `http_proxyaddr`.
