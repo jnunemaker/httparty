@@ -132,16 +132,16 @@ else
         puts response.inspect
       end
     when :xml
+      require 'rexml/document'
       begin
-        require 'rexml/document'
         REXML::Document.new(response.body).write(STDOUT, 2)
         puts
       rescue REXML::ParseException
         puts response.inspect
       end
     when :csv
+      require 'csv'
       begin
-        require 'csv'
         puts CSV.parse(response.body.to_s).map(&:to_s)
       rescue CSV::MalformedCSVError
         puts response.inspect
