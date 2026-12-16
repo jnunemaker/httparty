@@ -30,7 +30,6 @@ module Net
       # outside quotes starts a new challenge only when a scheme and its first
       # param follow it, as in ", Basic realm=".
       CHALLENGE = /(?:"(?:\\.|[^"\\])*"?|[^",]|,(?! *#{AUTH_TOKEN} +#{AUTH_TOKEN}=))+/
-      MD5_ALGORITHMS = %w[MD5 MD5-sess].freeze
 
       def initialize(username, password, method, path, response_header)
         @username = username
@@ -71,9 +70,8 @@ module Net
 
       def parse(response_header)
         header = response_header['www-authenticate']
-        digest_challenges = header.scan(CHALLENGE).map(&:strip).select { |challenge| challenge.start_with?('Digest ') }
-        digest_challenges.map { |challenge| parse_params(challenge) }.find { |params| md5_algorithm?(params['algorithm']) } ||
-          parse_params(header)
+        digest_params = header.scan(CHALLENGE).grep(/\A *Digest /).map { |challenge| parse_params(challenge) }
+        digest_params.find { |params| md5_algorithm?(params['algorithm']) } || parse_params(header)
       end
 
       def parse_params(header)
@@ -91,7 +89,7 @@ module Net
       end
 
       def md5_algorithm?(algorithm)
-        algorithm.to_s.empty? || MD5_ALGORITHMS.any? { |md5| md5.casecmp?(algorithm) }
+        ['', 'md5', 'md5-sess'].include?(algorithm.to_s.downcase)
       end
 
       # Send back each cookie's name=value only. Attributes like Path and
