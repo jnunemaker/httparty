@@ -25,6 +25,12 @@ module Net
     end
 
     class DigestAuthenticator
+      AUTH_TOKEN = /[\w!#$%&'*+.^`|~-]+/
+      # Net::HTTP joins repeated WWW-Authenticate fields with ", ", so a comma
+      # outside quotes starts a new challenge only when a scheme and its first
+      # param follow it, as in ", Basic realm=".
+      CHALLENGE = /(?:"(?:\\.|[^"\\])*"?|[^",]|,(?![ \t]*#{AUTH_TOKEN} +#{AUTH_TOKEN}=))+/
+
       def initialize(username, password, method, path, response_header)
         @username = username
         @password = password
@@ -64,7 +70,11 @@ module Net
 
       def parse(response_header)
         header = response_header['www-authenticate']
+        digest_params = header.scan(CHALLENGE).grep(/\A[ \t]*Digest /).map { |challenge| parse_params(challenge) }
+        digest_params.find { |params| md5_algorithm?(params['algorithm']) } || parse_params(header)
+      end
 
+      def parse_params(header)
         header = header.gsub(/qop=(auth(?:-int)?)/, 'qop="\\1"')
 
         header =~ /Digest (.*)/
@@ -76,6 +86,10 @@ module Net
         # The server can offer a list, but the client has to answer with one.
         params['qop'] = 'auth' if params['qop'].to_s.split(',').map(&:strip).include?('auth')
         params
+      end
+
+      def md5_algorithm?(algorithm)
+        ['', 'md5', 'md5-sess'].include?(algorithm.to_s.downcase)
       end
 
       # Send back each cookie's name=value only. Attributes like Path and
@@ -113,7 +127,7 @@ module Net
       end
 
       def use_md5_sess?
-        algorithm_present? && @response['algorithm'] == 'MD5-sess'
+        algorithm_present? && @response['algorithm'].casecmp?('MD5-sess')
       end
 
       def a1
