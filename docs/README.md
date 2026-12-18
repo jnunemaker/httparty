@@ -7,6 +7,7 @@ Makes http fun again!
 - [File Uploads (Multipart)](#file-uploads-multipart)
 - [Working with SSL](#working-with-ssl)
 - [Timeouts and Retries](#timeouts-and-retries)
+- [Proxies](#proxies)
 
 ## Parsing JSON
 If the response Content Type is `application/json`, HTTParty will parse the response and return Ruby objects such as a hash or array. The default behavior for parsing JSON will return keys as strings. This can be suppressed with the `format` option. To get hash keys as symbols:
@@ -278,5 +279,40 @@ HTTParty.get('https://example.com', read_timeout: 5, max_retries: 0)
 class Client
   include HTTParty
   default_options[:max_retries] = 0
+end
+```
+
+## Proxies
+
+Send requests through an HTTP proxy with the `http_proxy` class method or the `http_proxy*` request options. The user and password are optional. Each request option overrides only its own class setting, so a request that switches proxies should pass all four, using `nil` for no user and password.
+
+```ruby
+# One request
+HTTParty.get('https://example.com',
+  http_proxyaddr: 'proxy.example.com',
+  http_proxyport: 8080,
+  http_proxyuser: 'user',
+  http_proxypass: 'pass')
+
+# Every request a class makes
+class Client
+  include HTTParty
+  base_uri 'https://example.com'
+  http_proxy 'proxy.example.com', 8080, 'user', 'pass'
+end
+```
+
+With neither set, Net::HTTP uses the proxy in the `http_proxy` environment variable (or `HTTP_PROXY`), such as `http://proxy.example.com:8080`, for `https` URLs too; it doesn't read `https_proxy`. A user and password in that URL are sent to the proxy (net-http before 0.3 sends them only on Linux, macOS and FreeBSD). Requests go direct to hosts listed in `no_proxy` (comma-separated; `example.com` also covers `api.example.com`) and to hosts that resolve to `127.x.x.x` or `::1`, such as `localhost`. `no_proxy` doesn't apply to a proxy set with `http_proxy` or `http_proxyaddr`.
+
+To ignore the environment's proxy, pass `nil` as the proxy address:
+
+```ruby
+# One request
+HTTParty.get('https://example.com', http_proxyaddr: nil)
+
+# Every request a class makes
+class Client
+  include HTTParty
+  http_proxy nil
 end
 ```
