@@ -12,7 +12,6 @@ module HTTParty
     end
 
     def initialize(fragment, http_response, connection)
-      @fragment = fragment
       @http_response = http_response
       @connection = connection
       super fragment
