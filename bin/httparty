@@ -133,11 +133,19 @@ else
       end
     when :xml
       require 'rexml/document'
-      REXML::Document.new(response.body).write(STDOUT, 2)
-      puts
+      begin
+        REXML::Document.new(response.body).write(STDOUT, 2)
+        puts
+      rescue REXML::ParseException
+        puts response.inspect
+      end
     when :csv
       require 'csv'
-      puts CSV.parse(response.body).map(&:to_s)
+      begin
+        puts CSV.parse(response.body.to_s).map(&:to_s)
+      rescue CSV::MalformedCSVError
+        puts response.inspect
+      end
   end
 end
 exit false if opts[:response_code] && response.code >= 400
