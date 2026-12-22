@@ -4,6 +4,7 @@ Makes http fun again!
 
 ## Table of contents
 - [Parsing JSON](#parsing-json)
+- [Parsing XML](#parsing-xml)
 - [File Uploads (Multipart)](#file-uploads-multipart)
 - [Working with SSL](#working-with-ssl)
 - [Timeouts and Retries](#timeouts-and-retries)
@@ -29,6 +30,24 @@ HTTParty.post('http://example.com', body: JSON.generate({ foo: 'bar' }), headers
 
 # Using object.to_json
 HTTParty.post('http://example.com', body: { foo: 'bar' }.to_json, headers: { 'Content-Type' => 'application/json' })
+```
+
+## Parsing XML
+If the response Content Type is `text/xml` or `application/xml`, HTTParty parses it into a hash with [multi_xml](https://github.com/sferik/multi_xml). multi_xml needs an XML library in your bundle: ox, nokogiri, libxml-ruby, oga or rexml. Ruby 2.7 always has rexml, but from Ruby 3.0 Bundler loads it only when it's in your bundle (listed in your Gemfile or needed by another gem). If your bundle has none of them, add one:
+
+```ruby
+# Gemfile
+gem 'rexml' # or 'nokogiri' or 'ox'
+```
+
+Without one, the request still succeeds, but reading the parsed response raises an error (`MultiXml::NoParserError` in multi_xml 0.6 and later). To get the XML as a string instead, use the `format` option:
+
+```ruby
+response = HTTParty.get('http://example.com/user.xml')
+response['user']['name'] # => "Jane"
+
+response = HTTParty.get('http://example.com/user.xml', format: :plain)
+response.parsed_response # => "<user><name>Jane</name></user>"
 ```
 
 ## File Uploads (Multipart)
