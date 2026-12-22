@@ -340,7 +340,7 @@ end
 Inside a class that includes HTTParty, `Logger` means `HTTParty::Logger`, so write `::Logger` there.
 
 - `:apache` writes one line per response with the status, the method, the URL or path you requested, and the `Content-Length`: `[HTTParty] [2026-12-21 23:51:21 -0500] 200 "GET /users" 23`
-- `:logstash` writes the same fields as one JSON object per response. Ruby's `Logger` adds its own prefix to each line, so for JSON-only lines set `logger.formatter = ->(_, _, _, message) { "#{message}\n" }`.
+- `:logstash` writes the same fields as one JSON object per response. Ruby's `Logger` adds its own prefix to each line, so for bare JSON entries set `logger.formatter = ->(_, _, _, message) { "#{message}\n" }`.
 - `:curl` writes the request (method, URL, the headers and query you passed, and the body) and the response (status, headers and body), in the style of `curl -v`.
 
 Each redirect HTTParty follows gets its own entry, before the final response's. An unknown format name falls back to `:apache`.
@@ -379,4 +379,4 @@ class Client
 end
 ```
 
-Every format writes the URL as you passed it, including its query string and any user and password in it. The `:curl` format also writes the headers you pass, such as `Authorization` and cookies, and `debug_output` also writes the `basic_auth` credentials, so don't point either at shared logs in production.
+The built-in formats write the request URL, so keep secrets out of URLs. The `:curl` format also writes the headers you pass, such as `Authorization` and cookies, and `debug_output` also writes the `basic_auth` credentials, so don't point either at shared logs in production.
