@@ -352,7 +352,7 @@ module HTTParty
       end
       # A relative Location is resolved against the current URL in #uri, so
       # it isn't normalized first: Addressable would drop the "../" in it.
-      location        = options[:uri_adapter].parse(last_response['location'])
+      location        = options[:uri_adapter].parse(escape_invalid_uri_bytes(last_response['location']))
       self.path       = location.relative? && location.host.nil? ? location : location.normalize
       self.redirect   = true
       if last_response.class == Net::HTTPSeeOther
@@ -377,7 +377,7 @@ module HTTParty
 
     def handle_host_redirection
       check_duplicate_location_header
-      redirect_path = options[:uri_adapter].parse(last_response['location']).normalize
+      redirect_path = options[:uri_adapter].parse(escape_invalid_uri_bytes(last_response['location'])).normalize
       # A Location without a host ("/x", "../x", "?a") stays on the same origin.
       # A scheme-relative one ("//other.example.com/x") has a host to compare.
       @cross_origin_redirect = !(redirect_path.relative? && redirect_path.host.nil?) &&
@@ -398,6 +398,17 @@ module HTTParty
       return false if from_scheme == to_scheme && from_port == to_port
 
       !(from_scheme == 'http' && from_port == 80 && to_scheme == 'https' && to_port == 443)
+    end
+
+    # Servers that decode paths send a Location with raw spaces or UTF-8 bytes
+    # ("/a b"), which URI can't parse. Percent-encode only bytes that never
+    # appear in a valid URI, as curl and browsers do. "%" passes through, so
+    # "%20" stays as sent and a stray "%" ("/100%") is not repaired.
+    def escape_invalid_uri_bytes(location)
+      escaped = location.b.gsub(%r{[^A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]}n) do |byte|
+        '%%%02X' % byte.ord
+      end
+      escaped.force_encoding(location.encoding)
     end
 
     def check_duplicate_location_header
