@@ -40,7 +40,7 @@ If the response Content Type is `text/xml` or `application/xml`, HTTParty parses
 gem 'rexml' # or 'nokogiri' or 'ox'
 ```
 
-Without one, the request still succeeds, but reading the parsed response raises a "No XML parser detected" error (`MultiXml::NoParserError` in multi_xml 0.6 and later). To get the XML as a string instead, use the `format` option:
+Without one, the request still succeeds, but reading the parsed response raises an error (`MultiXml::NoParserError` in multi_xml 0.6 and later). To get the XML as a string instead, use the `format` option:
 
 ```ruby
 response = HTTParty.get('http://example.com/user.xml')
