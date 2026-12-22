@@ -476,6 +476,32 @@ RSpec.describe HTTParty::Request do
       end
     end
 
+    # Servers that decode paths send a Location with raw spaces or UTF-8, and
+    # curl and browsers percent-encode those bytes and follow it (issue #704).
+    context "when following a redirect Location with bytes a URI can't hold" do
+      {
+        "/a b" => "http://example.com/a%20b",
+        "/a?q=x y" => "http://example.com/a?q=x%20y",
+        "/caf\u00e9" => "http://example.com/caf%C3%A9",
+        "/caf\u00e9".b => "http://example.com/caf%C3%A9",
+        "/a|b{c}" => "http://example.com/a%7Cb%7Bc%7D",
+        "/a%20b" => "http://example.com/a%20b",
+        "http://other.example.com/a b" => "http://other.example.com/a%20b"
+      }.each do |location, expected|
+        [URI, Addressable::URI].each do |adapter|
+          it "requests #{expected} for Location #{location.inspect} with #{adapter}" do
+            stub_request(:get, "http://example.com/start").to_return(status: 302, headers: { "Location" => location })
+            stub_request(:get, expected).to_return(body: "ok")
+
+            request = HTTParty::Request.new(Net::HTTP::Get, "http://example.com/start", uri_adapter: adapter)
+            request.perform
+
+            expect(request.last_uri.to_s).to eq(expected)
+          end
+        end
+      end
+    end
+
     context "redirects" do
       it "returns correct path when the server sets the location header to a filename" do
         @request.last_uri = URI.parse("http://example.com/foo/bar")
