@@ -297,7 +297,9 @@ module HTTParty
     end
 
     def response_has_digest_auth_challenge?
-      !last_response['www-authenticate'].nil? && last_response['www-authenticate'].length > 0
+      # The same test DigestAuthenticator#parse falls back to, so any challenge it
+      # can answer gets a retry, and a Basic-only 401 gets none.
+      last_response['www-authenticate'].to_s.include?('Digest ')
     end
 
     def setup_digest_auth
