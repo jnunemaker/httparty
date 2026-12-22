@@ -114,6 +114,12 @@ RSpec.describe HTTParty::Request do
           request = HTTParty::Request.new(Net::HTTP::Get, uri.to_s)
           expect(request.options[:basic_auth]).to eq({username: 'user1', password: 'pa:ss:1'})
         end
+
+        it "percent-decodes the username and password" do
+          uri = URI::HTTP.build(userinfo: 'us%40er1:pa%3Ass%40%231', host: 'example.com')
+          request = HTTParty::Request.new(Net::HTTP::Get, uri.to_s)
+          expect(request.options[:basic_auth]).to eq({username: 'us@er1', password: 'pa:ss@#1'})
+        end
       end
 
       context "when basic auth options was set explicitly" do
