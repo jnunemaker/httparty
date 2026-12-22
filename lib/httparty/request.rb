@@ -28,9 +28,9 @@ module HTTParty
     NON_RAILS_QUERY_STRING_NORMALIZER = proc do |query|
       Array(query).sort_by { |a| a[0].to_s }.map do |key, value|
         if value.nil?
-          key.to_s
+          ERB::Util.url_encode(key.to_s)
         elsif value.respond_to?(:to_ary)
-          value.to_ary.map {|v| "#{key}=#{ERB::Util.url_encode(v.to_s)}"}
+          value.to_ary.map {|v| "#{ERB::Util.url_encode(key.to_s)}=#{ERB::Util.url_encode(v.to_s)}"}
         else
           HashConversions.to_params(key => value)
         end
@@ -40,10 +40,10 @@ module HTTParty
     JSON_API_QUERY_STRING_NORMALIZER = proc do |query|
       Array(query).sort_by { |a| a[0].to_s }.map do |key, value|
         if value.nil?
-          key.to_s
+          ERB::Util.url_encode(key.to_s)
         elsif value.respond_to?(:to_ary)
           values = value.to_ary.map{|v| ERB::Util.url_encode(v.to_s)}
-          "#{key}=#{values.join(',')}"
+          "#{ERB::Util.url_encode(key.to_s)}=#{values.join(',')}"
         else
           HashConversions.to_params(key => value)
         end
