@@ -8,6 +8,7 @@ Makes http fun again!
 - [Working with SSL](#working-with-ssl)
 - [Timeouts and Retries](#timeouts-and-retries)
 - [Proxies](#proxies)
+- [Logging](#logging)
 
 ## Parsing JSON
 If the response Content Type is `application/json`, HTTParty will parse the response and return Ruby objects such as a hash or array. The default behavior for parsing JSON will return keys as strings. This can be suppressed with the `format` option. To get hash keys as symbols:
@@ -316,3 +317,66 @@ class Client
   http_proxy nil
 end
 ```
+
+## Logging
+
+Pass a Ruby `Logger` to log each response. HTTParty logs at the `info` level in the `:apache` format unless you choose another level or format:
+
+```ruby
+require 'logger'
+
+# One request
+HTTParty.get('https://example.com/users', logger: Logger.new($stdout))
+HTTParty.get('https://example.com/users', logger: Logger.new($stdout), log_level: :debug, log_format: :curl)
+
+# Every request a class makes
+class Client
+  include HTTParty
+  base_uri 'https://example.com'
+  logger ::Logger.new($stdout), :debug, :curl
+end
+```
+
+Inside a class that includes HTTParty, `Logger` means `HTTParty::Logger`, so write `::Logger` there.
+
+- `:apache` writes one line per response with the status, the method, the URL or path you requested, and the `Content-Length`: `[HTTParty] [2026-12-21 23:51:21 -0500] 200 "GET /users" 23`
+- `:logstash` writes the same fields as one JSON object per response.
+- `:curl` writes the request (method, URL, the headers and query you passed, and the body) and the response (status, headers and body), in the style of `curl -v`.
+
+Each redirect HTTParty follows gets its own entry, before the final response's. An unknown format name falls back to `:apache`.
+
+To add your own format, register a class whose `initialize` takes the logger and level and whose `format` takes the request and response:
+
+```ruby
+class StatusFormatter
+  def initialize(logger, level)
+    @logger = logger
+    @level = level
+  end
+
+  def format(request, response)
+    @logger.public_send(@level, "#{response.code} #{request.path}")
+  end
+end
+
+HTTParty::Logger.add_formatter(:status, StatusFormatter)
+HTTParty.get('https://example.com/users', logger: Logger.new($stdout), log_format: :status)
+```
+
+`add_formatter` raises `HTTParty::Error` if the name is taken. `:status` and `'status'` are the same name.
+
+To see the raw traffic, use `debug_output`. It passes the stream to Net::HTTP's `set_debug_output`, which writes each request and response as sent and received, headers and bodies included:
+
+```ruby
+# One request
+HTTParty.get('https://example.com/users', debug_output: $stderr)
+
+# Every request a class makes
+class Client
+  include HTTParty
+  base_uri 'https://example.com'
+  debug_output $stderr
+end
+```
+
+The `:curl` format writes the headers you pass, such as `Authorization` and cookies, and `debug_output` also writes the `basic_auth` credentials, so don't point either at shared logs in production.
