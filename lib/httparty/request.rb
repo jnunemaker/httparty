@@ -297,7 +297,7 @@ module HTTParty
     end
 
     def response_has_digest_auth_challenge?
-      !last_response['www-authenticate'].nil? && last_response['www-authenticate'].length > 0
+      Net::HTTPHeader::DigestAuthenticator.digest_challenges(last_response['www-authenticate']).any?
     end
 
     def setup_digest_auth

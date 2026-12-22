@@ -31,6 +31,10 @@ module Net
       # param follow it, as in ", Basic realm=".
       CHALLENGE = /(?:"(?:\\.|[^"\\])*"?|[^",]|,(?![ \t]*#{AUTH_TOKEN} +#{AUTH_TOKEN}=))+/
 
+      def self.digest_challenges(header)
+        header.to_s.scan(CHALLENGE).grep(/\A[ \t]*Digest /)
+      end
+
       def initialize(username, password, method, path, response_header)
         @username = username
         @password = password
@@ -70,7 +74,7 @@ module Net
 
       def parse(response_header)
         header = response_header['www-authenticate']
-        digest_params = header.scan(CHALLENGE).grep(/\A[ \t]*Digest /).map { |challenge| parse_params(challenge) }
+        digest_params = self.class.digest_challenges(header).map { |challenge| parse_params(challenge) }
         digest_params.find { |params| md5_algorithm?(params['algorithm']) } || parse_params(header)
       end
 
