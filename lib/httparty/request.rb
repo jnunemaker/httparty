@@ -297,7 +297,9 @@ module HTTParty
     end
 
     def response_has_digest_auth_challenge?
-      Net::HTTPHeader::DigestAuthenticator.digest_challenges(last_response['www-authenticate']).any?
+      # The same test DigestAuthenticator#parse falls back to, so any challenge it
+      # can answer gets a retry, and a Basic-only 401 gets none.
+      last_response['www-authenticate'].to_s.include?('Digest ')
     end
 
     def setup_digest_auth

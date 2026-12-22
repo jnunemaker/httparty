@@ -249,6 +249,18 @@ RSpec.describe HTTParty::Request do
         expect(@request.instance_variable_get(:@raw_request).get_fields('Authorization')).to include('Digest username="foobar"', 'realm="r"', 'nonce="n"')
       end
 
+      it "should retry when a Digest challenge after another scheme has a space before its first =" do
+        stub_request(:get, 'http://api.foo.com/v1').to_return(
+          { status: 401, headers: { 'WWW-Authenticate' => 'Basic realm="x", Digest stale =false, realm="r", nonce="n"' } },
+          { status: 200 }
+        )
+        @request.options[:digest_auth] = {username: 'foobar', password: 'secret'}
+        response = @request.perform { |v| }
+
+        expect(response.code).to eq(200)
+        expect(a_request(:get, 'http://api.foo.com/v1')).to have_been_made.twice
+      end
+
       it 'should maintain cookies returned from a 401 response' do
         @request.options[:digest_auth] = {username: 'foobar', password: 'secret'}
         response = @request.perform {|v|}
