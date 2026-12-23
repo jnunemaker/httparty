@@ -172,9 +172,13 @@ module HTTParty
         self.last_response = current_http.request(@raw_request) do |http_response|
           if block
             chunks = []
+            encoding = nil
 
             http_response.read_body do |fragment|
               encoded_fragment = encode_text(fragment, http_response['content-type'])
+              # Only the first fragment of a UTF-16 body has the byte order mark
+              encoding ||= encoded_fragment.encoding
+              encoded_fragment.force_encoding(encoding)
               chunks << encoded_fragment if !options[:stream_body]
               block.call ResponseFragment.new(encoded_fragment, http_response, current_http)
             end
