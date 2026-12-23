@@ -1046,6 +1046,24 @@ RSpec.describe HTTParty do
       end
     end
 
+    context 'when a UTF-16 body arrives in several fragments' do
+      let(:body) { "﻿héllo".encode('UTF-16LE') }
+      before do
+        stub_chunked_http_response_with(body.b.scan(/.{1,4}/mn)) do |response|
+          allow(response).to receive(:[]).with('content-type').and_return('text/plain; charset=utf-16')
+          allow(response).to receive(:[]).with('content-encoding').and_return(nil)
+        end
+      end
+
+      it "uses the byte order mark of the first fragment for all of them" do
+        encodings = []
+        response = HTTParty.get('http://www.google.com') { |fragment| encodings << fragment.encoding }
+
+        expect(encodings).to eq([Encoding::UTF_16LE] * 3)
+        expect(response.body).to eq(body)
+      end
+    end
+
     it "should be able parse response type json automatically" do
       stub_http_response_with('twitter.json')
       tweets = HTTParty.get('http://twitter.com/statuses/public_timeline.json')
