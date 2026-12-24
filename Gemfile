@@ -11,6 +11,8 @@ group :development do
   gem 'guard'
   gem 'guard-rspec'
   gem 'guard-bundler'
+  gem 'rubocop'
+  gem 'rubocop-performance'
 end
 
 group :test do
