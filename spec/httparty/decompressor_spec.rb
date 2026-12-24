@@ -159,5 +159,22 @@ RSpec.describe HTTParty::Decompressor do
         it { expect(subject).to eq nil }
       end
     end
+
+    context 'when encoding has uppercase letters' do
+      let(:encoding) { 'Identity' }
+      it_behaves_like 'returns the body'
+    end
+
+    context 'when encoding has uppercase letters and surrounding whitespace' do
+      let(:encoding) { ' BR ' }
+
+      before do
+        dbl = double('Brotli')
+        expect(dbl).to receive(:inflate).with('body').and_return('foobar')
+        stub_const('Brotli', dbl)
+      end
+
+      it { expect(subject).to eq 'foobar' }
+    end
   end
 end
