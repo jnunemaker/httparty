@@ -19,6 +19,7 @@ RSpec.describe HTTParty::Request, "credentials across redirects" do
 
   token = { headers: { "Authorization" => "Bearer secret" } }
   basic = { basic_auth: { username: "user", password: "pass" } }
+  basic_authorization = "Basic #{["user:pass"].pack('m0')}"
 
   {
     "a different host" => ["https://api.example.com/start", "https://other.example.com/landing"],
@@ -56,7 +57,7 @@ RSpec.describe HTTParty::Request, "credentials across redirects" do
 
       it "keeps sending basic auth" do
         target = follow(from, to, **basic)
-        expect(authorization_sent_to(target)).to eq(["Basic #{["user:pass"].pack('m0')}"])
+        expect(authorization_sent_to(target)).to eq([basic_authorization])
       end
     end
   end

@@ -23,7 +23,7 @@ end
 
 Given /^that service takes (\d+) (.*) to generate a response$/ do |time, unit|
   time = time.to_i
-  time *= 60 if unit =~ /minute/
+  time *= 60 if unit.include?('minute')
   @server_response_time = time
   @handler.preprocessor = proc { sleep time }
 end

@@ -44,7 +44,7 @@ parser = OptionParser.new do |o|
   o.on("-d",
        "--data [BODY]",
        "Data to put in request body (prefix with '@' for file)") do |d|
-    if d =~ /^@/
+    if /^@/.match?(d)
       begin
         opts[:body] = open(d[1..-1]).read
       rescue SystemCallError => e
@@ -56,7 +56,7 @@ parser = OptionParser.new do |o|
   end
 
   o.on("-H", "--header [NAME:VALUE]", "Additional HTTP headers in NAME:VALUE form") do |h|
-    abort "Invalid header specification, should be Name:Value" unless h =~ /.+:.+/
+    abort "Invalid header specification, should be Name:Value" unless /.+:.+/.match?(h)
     name, value = h.split(':', 2)
     opts[:headers][name.strip] = value.strip
   end
@@ -66,7 +66,7 @@ parser = OptionParser.new do |o|
   end
 
   o.on("-u", "--user [CREDS]", "Use basic authentication. Value should be user:password") do |u|
-    abort "Invalid credentials format. Must be user:password" unless u =~ /:/
+    abort "Invalid credentials format. Must be user:password" unless u.to_s.include?(':')
     user, password = u.split(':', 2)
     opts[:basic_auth] = { username: user, password: password }
   end

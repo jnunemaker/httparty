@@ -53,7 +53,7 @@ module HTTParty
     protected
 
     def supports_encoding?
-      SupportedEncodings.keys.include?(encoding)
+      SupportedEncodings.key?(encoding)
     end
 
     def decompress_supported_encoding
