@@ -689,6 +689,16 @@ RSpec.describe HTTParty::Request do
           )
         end
 
+        it "raises UnsafeURIError for an Addressable URI whose host differs only by a trailing dot" do
+          request = HTTParty::Request.new(
+            Net::HTTP::Get,
+            Addressable::URI.parse('http://trusted.com./api/data'),
+            base_uri: 'http://trusted.com',
+            uri_adapter: Addressable::URI
+          )
+          expect { request.uri }.to raise_error(HTTParty::UnsafeURIError)
+        end
+
         it "raises UnsafeURIError for network-relative URLs with different host" do
           @request.last_uri = URI.parse("https://trusted.com")
           @request.path = URI.parse("//evil.com/steal")
