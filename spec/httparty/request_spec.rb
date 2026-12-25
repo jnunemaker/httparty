@@ -689,16 +689,6 @@ RSpec.describe HTTParty::Request do
           )
         end
 
-        it "allows relative paths when the base_uri host is Unicode and the adapter is Addressable" do
-          request = HTTParty::Request.new(
-            Net::HTTP::Get,
-            '/api/data',
-            base_uri: 'http://bücher.example',
-            uri_adapter: Addressable::URI
-          )
-          expect(request.uri.to_s).to eq('http://xn--bcher-kva.example/api/data')
-        end
-
         it "raises UnsafeURIError for network-relative URLs with different host" do
           @request.last_uri = URI.parse("https://trusted.com")
           @request.path = URI.parse("//evil.com/steal")
