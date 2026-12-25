@@ -529,8 +529,7 @@ module HTTParty
         HTTParty.normalize_base_uri(configured_base_uri)
       )
 
-      # new_uri is normalized, so normalize the base too: a base_uri host with
-      # capitals or Unicode would otherwise never match its own requests.
+      # new_uri is normalized (lowercase host, punycode with Addressable)
       return if new_uri.host == normalized_base.normalize.host
 
       raise UnsafeURIError,

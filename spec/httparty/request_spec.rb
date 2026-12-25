@@ -676,7 +676,10 @@ RSpec.describe HTTParty::Request do
             'http://evil.com/steal-data',
             base_uri: 'http://Trusted.COM'
           )
-          expect { request.uri }.to raise_error(HTTParty::UnsafeURIError)
+          expect { request.uri }.to raise_error(
+            HTTParty::UnsafeURIError,
+            /has host 'evil.com' but the configured base_uri 'http:\/\/Trusted.COM' has host 'Trusted.COM'/
+          )
         end
 
         it "allows relative paths when the base_uri host is Unicode and the adapter is Addressable" do
