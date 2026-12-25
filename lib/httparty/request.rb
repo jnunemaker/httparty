@@ -529,7 +529,9 @@ module HTTParty
         HTTParty.normalize_base_uri(configured_base_uri)
       )
 
-      return if new_uri.host == normalized_base.host
+      # new_uri is normalized, so normalize the base too: a base_uri host with
+      # capitals or Unicode would otherwise never match its own requests.
+      return if new_uri.host == normalized_base.normalize.host
 
       raise UnsafeURIError,
         "Requested URI '#{new_uri}' has host '#{new_uri.host}' but the " \

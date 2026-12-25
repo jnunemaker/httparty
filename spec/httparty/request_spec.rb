@@ -652,6 +652,43 @@ RSpec.describe HTTParty::Request do
           expect(request.uri.to_s).to eq('http://trusted.com/api/data')
         end
 
+        it "allows relative paths when the base_uri host has capital letters" do
+          request = HTTParty::Request.new(
+            Net::HTTP::Get,
+            '/api/data',
+            base_uri: 'http://Trusted.COM'
+          )
+          expect(request.uri.to_s).to eq('http://trusted.com/api/data')
+        end
+
+        it "allows an absolute URL whose host matches the base_uri host in another case" do
+          request = HTTParty::Request.new(
+            Net::HTTP::Get,
+            'http://trusted.com/api/data',
+            base_uri: 'http://Trusted.COM'
+          )
+          expect(request.uri.host).to eq('trusted.com')
+        end
+
+        it "raises UnsafeURIError for a different host when the base_uri host has capital letters" do
+          request = HTTParty::Request.new(
+            Net::HTTP::Get,
+            'http://evil.com/steal-data',
+            base_uri: 'http://Trusted.COM'
+          )
+          expect { request.uri }.to raise_error(HTTParty::UnsafeURIError)
+        end
+
+        it "allows relative paths when the base_uri host is Unicode and the adapter is Addressable" do
+          request = HTTParty::Request.new(
+            Net::HTTP::Get,
+            '/api/data',
+            base_uri: 'http://bücher.example',
+            uri_adapter: Addressable::URI
+          )
+          expect(request.uri.to_s).to eq('http://xn--bcher-kva.example/api/data')
+        end
+
         it "raises UnsafeURIError for network-relative URLs with different host" do
           @request.last_uri = URI.parse("https://trusted.com")
           @request.path = URI.parse("//evil.com/steal")
