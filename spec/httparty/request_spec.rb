@@ -670,6 +670,13 @@ RSpec.describe HTTParty::Request do
           expect(request.uri.host).to eq('trusted.com')
         end
 
+        it "allows a URI object whose host matches the base_uri host in another case" do
+          [%w(http://Trusted.COM/api/data http://Trusted.COM), %w(http://Trusted.COM/api/data http://trusted.com)].each do |url, base_uri|
+            request = HTTParty::Request.new(Net::HTTP::Get, URI.parse(url), base_uri: base_uri)
+            expect { request.uri }.not_to raise_error
+          end
+        end
+
         it "raises UnsafeURIError for a different host when the base_uri host has capital letters" do
           request = HTTParty::Request.new(
             Net::HTTP::Get,
