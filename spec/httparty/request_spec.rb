@@ -699,6 +699,16 @@ RSpec.describe HTTParty::Request do
           expect { request.uri }.to raise_error(HTTParty::UnsafeURIError)
         end
 
+        it "raises UnsafeURIError for a host that only matches the base_uri host under Unicode case folding" do
+          request = HTTParty::Request.new(
+            Net::HTTP::Get,
+            Addressable::URI.parse('http://straße.com/api/data'),
+            base_uri: 'http://strasse.com',
+            uri_adapter: Addressable::URI
+          )
+          expect { request.uri }.to raise_error(HTTParty::UnsafeURIError)
+        end
+
         it "raises UnsafeURIError for network-relative URLs with different host" do
           @request.last_uri = URI.parse("https://trusted.com")
           @request.path = URI.parse("//evil.com/steal")

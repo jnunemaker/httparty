@@ -529,7 +529,7 @@ module HTTParty
         HTTParty.normalize_base_uri(configured_base_uri)
       )
 
-      return if new_uri.host.to_s.casecmp?(normalized_base.host.to_s)
+      return if new_uri.host.to_s.downcase(:ascii) == normalized_base.host.to_s.downcase(:ascii)
 
       raise UnsafeURIError,
         "Requested URI '#{new_uri}' has host '#{new_uri.host}' but the " \
