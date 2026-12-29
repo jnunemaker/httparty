@@ -30,7 +30,10 @@ module HTTParty
   # == Common Request Options
   # Request methods (get, post, patch, put, delete, move, copy, head, options, mkcol, lock, unlock) all take a common set of options. These are:
   #
-  # [:+body+:] Body of the request. If passed an object that responds to #to_hash, will try to normalize it first, by default passing it to ActiveSupport::to_params. Any other kind of object will get used as-is.
+  # [:+body+:] Body of the request. Hash-like objects are encoded as form data.
+  # Files and the :+multipart+: option select multipart encoding. Other hash-like
+  # bodies use :+query_string_normalizer+: or HTTParty::HashConversions.to_params.
+  # A string body is sent as supplied.
   # [:+http_proxyaddr+:] Address of proxy server to use.
   # [:+http_proxyport+:]  Port of proxy server to use.
   # [:+http_proxyuser+:] User for proxy server authentication.
@@ -417,8 +420,8 @@ module HTTParty
       default_options[:extra_chain_cert] = enabled
     end
 
-    # Override the way query strings are normalized.
-    # Helpful for overriding the default rails normalization of Array queries.
+    # Override how query hashes and URL-encoded form bodies are serialized.
+    # Helpful for endpoints that use a different convention for array keys.
     #
     # For a query:
     #   get '/', query: {selected_ids: [1,2,3]}
@@ -444,7 +447,7 @@ module HTTParty
     #
     # @param [Proc] normalizer custom query string normalizer.
     # @yield [Hash, String] query string
-    # @yieldreturn [Array] an array that will later be joined with '&'
+    # @yieldreturn [String, Array<String>] Encoded parameters or encoded segments to join with '&'.
     def query_string_normalizer(normalizer)
       default_options[:query_string_normalizer] = normalizer
     end
