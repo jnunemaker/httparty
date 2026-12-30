@@ -299,9 +299,12 @@ module HTTParty
       if f.nil?
         default_options[:format]
       else
-        parser(Parser) if parser.nil?
+        current_parser = parser
+        selected_parser = current_parser.nil? ? Parser : current_parser
+        validate_format(f, selected_parser)
+        default_options[:parser] = selected_parser if current_parser.nil?
         default_options[:format] = f
-        validate_format
+        nil
       end
     end
 
@@ -529,8 +532,9 @@ module HTTParty
       if custom_parser.nil?
         default_options[:parser]
       else
+        validate_format(format, custom_parser)
         default_options[:parser] = custom_parser
-        validate_format
+        nil
       end
     end
 
@@ -676,10 +680,10 @@ module HTTParty
       options[:headers]['cookie'] = cookies.merge(options.delete(:cookies) || {}).to_cookie_string
     end
 
-    def validate_format
-      if format && parser.respond_to?(:supports_format?) && !parser.supports_format?(format)
-        supported_format_names = parser.supported_formats.map(&:to_s).sort.join(', ')
-        raise UnsupportedFormat, "'#{format.inspect}' Must be one of: #{supported_format_names}"
+    def validate_format(target_format = format, target_parser = parser)
+      if target_format && target_parser.respond_to?(:supports_format?) && !target_parser.supports_format?(target_format)
+        supported_format_names = target_parser.supported_formats.map(&:to_s).sort.join(', ')
+        raise UnsupportedFormat, "'#{target_format.inspect}' Must be one of: #{supported_format_names}"
       end
     end
   end
