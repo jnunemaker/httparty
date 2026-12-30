@@ -24,8 +24,10 @@ module HTTParty
   # @abstract Exceptions raised by HTTParty inherit from Error
   class Error < StandardError; end
 
-  # @abstract Exceptions raised by HTTParty inherit from this because it is funny
-  # and if you don't like fun you should be using a different library.
+  # @abstract Exceptions raised by HTTParty inherit from this because a
+  # Party Foul is slang for when something unacceptable is done at a party.
+  # The name is intended to be funny, and if you don't like fun you should
+  # be using a different library.
   class Foul < Error; end
 
   # Exception raised when you attempt to set a non-existent format
