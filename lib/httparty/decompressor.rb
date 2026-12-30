@@ -53,16 +53,20 @@ module HTTParty
     protected
 
     def supports_encoding?
-      SupportedEncodings.keys.include?(encoding)
+      SupportedEncodings.key?(normalized_encoding)
     end
 
     def decompress_supported_encoding
-      method = SupportedEncodings[encoding]
+      method = SupportedEncodings[normalized_encoding]
       if respond_to?(method, true)
         send(method)
       else
         raise NotImplementedError, "#{self.class.name} has not implemented a decompression method for #{encoding.inspect} encoding."
       end
+    end
+
+    def normalized_encoding
+      encoding.to_s.strip.downcase
     end
 
     def none
