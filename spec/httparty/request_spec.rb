@@ -23,12 +23,22 @@ RSpec.describe HTTParty::Request do
         query_string = normalizer[{people: ["Otis Redding", "Bob Marley", "Tim & Jon"], page: 1, xyzzy: 3}]
         expect(query_string).to eq("page=1&people=Otis%20Redding&people=Bob%20Marley&people=Tim%20%26%20Jon&xyzzy=3")
       end
+
+      it "URI encodes keys" do
+        query_string = normalizer[{"first name" => ["Otis", "Bob"]}]
+        expect(query_string).to eq("first%20name=Otis&first%20name=Bob")
+      end
     end
 
     context "when the query is a hash" do
       it "correctly handles nil values" do
         query_string = normalizer[{page: 1, per_page: nil}]
         expect(query_string).to eq("page=1&per_page")
+      end
+
+      it "URI encodes the keys of nil values" do
+        query_string = normalizer[{"a&b" => nil}]
+        expect(query_string).to eq("a%26b")
       end
     end
   end
@@ -51,12 +61,22 @@ RSpec.describe HTTParty::Request do
         query_string = normalizer[{people: ["Otis Redding", "Bob Marley", "Tim & Jon"], page: 1, xyzzy: 3}]
         expect(query_string).to eq("page=1&people=Otis%20Redding,Bob%20Marley,Tim%20%26%20Jon&xyzzy=3")
       end
+
+      it "URI encodes keys" do
+        query_string = normalizer[{"first name" => ["Otis", "Bob"]}]
+        expect(query_string).to eq("first%20name=Otis,Bob")
+      end
     end
 
     context "when the query is a hash" do
       it "correctly handles nil values" do
         query_string = normalizer[{page: 1, per_page: nil}]
         expect(query_string).to eq('page=1&per_page')
+      end
+
+      it "URI encodes the keys of nil values" do
+        query_string = normalizer[{"a&b" => nil}]
+        expect(query_string).to eq("a%26b")
       end
     end
   end
