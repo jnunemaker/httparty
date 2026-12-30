@@ -29,7 +29,7 @@ module HTTParty
     def self.normalize_param(key, value)
       normalized_keys = normalize_keys(key, value)
 
-      normalized_keys.inject(''.dup) do |string, (k, v)|
+      normalized_keys.inject(+'') do |string, (k, v)|
         string << "#{ERB::Util.url_encode(k)}=#{ERB::Util.url_encode(v.to_s)}&"
       end
     end

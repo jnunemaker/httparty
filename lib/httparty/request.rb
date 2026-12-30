@@ -21,6 +21,7 @@ module HTTParty
 
     SupportedURISchemes  = ['http', 'https', 'webcal', nil]
     DEFAULT_PORTS = { 'http' => 80, 'https' => 443 }.freeze
+    UNDUMPABLE_OPTION_KEYS = %i[logger debug_output verify_callback].freeze
     # Dropped when a redirect turns the request into a GET: the content headers
     # describe the body, and a request without one must not send Expect.
     CONTENT_HEADERS = %w[content-encoding content-language content-length content-location content-type transfer-encoding expect].freeze
@@ -55,7 +56,7 @@ module HTTParty
       instance = new(http_method, path, options)
       instance.last_response = last_response
       instance.last_uri = last_uri
-      instance.instance_variable_set("@raw_request", raw_request)
+      instance.instance_variable_set(:@raw_request, raw_request)
       instance
     end
 
@@ -176,7 +177,7 @@ module HTTParty
             http_response.read_body do |fragment|
               encoded_fragment = encode_text(fragment, http_response['content-type'])
               chunks << encoded_fragment if !options[:stream_body]
-              block.call ResponseFragment.new(encoded_fragment, http_response, current_http)
+              yield ResponseFragment.new(encoded_fragment, http_response, current_http)
             end
 
             chunked_body = chunks.join
@@ -204,7 +205,7 @@ module HTTParty
     end
 
     def _dump(_level)
-      opts = options.reject { |key, value| value.is_a?(Proc) || %i[logger debug_output verify_callback].include?(key) }
+      opts = options.reject { |key, value| value.is_a?(Proc) || UNDUMPABLE_OPTION_KEYS.include?(key) }
       Marshal.dump([http_method, path, opts, last_response, @last_uri, @raw_request])
     end
 

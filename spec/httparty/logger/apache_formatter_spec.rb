@@ -74,7 +74,7 @@ RSpec.describe HTTParty::Logger::ApacheFormatter do
       let(:log_message) { "[HTTParty] [#{request_time}] 200 \"GET /caf�\" - " }
 
       it "logs the path instead of raising" do
-        format_path("/caf\xE9".dup.force_encoding(Encoding::UTF_8))
+        format_path((+"/caf\xE9").force_encoding(Encoding::UTF_8))
       end
     end
   end

@@ -54,7 +54,7 @@ RSpec.describe HTTParty::HeadersProcessor do
 
     let(:options) do
       { body: '123',
-        headers: { sum: lambda { |options| options[:body].chars.map(&:to_i).inject(:+) } } }
+        headers: { sum: lambda { |options| options[:body].chars.sum(&:to_i) } } }
     end
 
     it 'returns processed global and request specific headers' do
