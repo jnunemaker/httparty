@@ -2011,6 +2011,30 @@ RSpec.describe HTTParty::Request do
     end
   end
 
+  describe "sending a body_stream again" do
+    let(:options) { { body_stream: StringIO.new('hello'), headers: { 'Content-Length' => '5' } } }
+
+    it "sends the whole stream on the digest auth retry" do
+      stub_request(:put, 'http://api.foo.com/v1').to_return(
+        { status: 401, headers: { 'WWW-Authenticate' => 'Digest realm="r", nonce="n", qop="auth"' } },
+        { status: 200 }
+      )
+
+      HTTParty.put('http://api.foo.com/v1', options.merge(digest_auth: { username: 'foo', password: 'bar' }))
+
+      expect(a_request(:put, 'http://api.foo.com/v1').with(body: 'hello')).to have_been_made.twice
+    end
+
+    it "sends the whole stream to the target of a 307 redirect" do
+      stub_request(:put, 'http://api.foo.com/v1').to_return(status: 307, headers: { 'Location' => '/v2' })
+      stub_request(:put, 'http://api.foo.com/v2')
+
+      HTTParty.put('http://api.foo.com/v1', options)
+
+      expect(a_request(:put, 'http://api.foo.com/v2').with(body: 'hello')).to have_been_made.once
+    end
+  end
+
   describe "marshalling" do
     it "properly marshals the request object" do
       MarshalFakeResponse = Struct.new(:body) do

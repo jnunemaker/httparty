@@ -250,7 +250,11 @@ module HTTParty
       end
 
       @raw_request = http_method.new(request_uri(uri), headers_hash)
-      @raw_request.body_stream = options[:body_stream] if options[:body_stream]
+      if options[:body_stream]
+        # A digest auth retry or a redirect sends the stream again after it was read to the end
+        options[:body_stream].rewind if last_response && options[:body_stream].respond_to?(:rewind)
+        @raw_request.body_stream = options[:body_stream]
+      end
 
       if options[:body]
         body = Body.new(
