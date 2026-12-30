@@ -1,4 +1,5 @@
 require 'spec_helper'
+require 'stringio'
 require 'tempfile'
 
 RSpec.describe HTTParty::Request::Body do
@@ -264,6 +265,28 @@ RSpec.describe HTTParty::Request::Body do
 
       expect { body.call }.to raise_error(ArgumentError, /cannot include CR\/LF/)
       expect { body.to_stream.size }.to raise_error(ArgumentError, /cannot include CR\/LF/)
+    end
+  end
+
+  describe "a file part's content" do
+    let(:upload_class) do
+      Class.new(StringIO) do
+        def path; 'a.txt'; end
+        def read(*); super&.force_encoding(Encoding::UTF_8)&.freeze; end
+      end
+    end
+
+    it 'is sent when read returns frozen strings, buffered and streamed' do
+      body = described_class.new({ file: upload_class.new('Jöhn') })
+      expect(body.call).to include("Content-Type: text/plain\r\n\r\nJöhn\r\n".b)
+      expect(body.to_stream.read).to include("Content-Type: text/plain\r\n\r\nJöhn\r\n".b)
+    end
+
+    it 'leaves the string returned by read unchanged' do
+      content = 'Jöhn'.dup
+      file = double(:mocked_action_dispatch, path: 'a.txt', read: content)
+      described_class.new({ file: file }).call
+      expect(content.encoding).to eq(Encoding::UTF_8)
     end
   end
 
