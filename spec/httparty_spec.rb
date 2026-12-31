@@ -131,6 +131,16 @@ RSpec.describe HTTParty do
       expect(uri).to eq('https://api.foo.com/v1:443')
     end
 
+    it "should keep https when the scheme isn't all lowercase" do
+      uri = HTTParty.normalize_base_uri('HTTPS://api.foo.com/v1')
+      expect(uri).to eq('https://api.foo.com/v1')
+    end
+
+    it "should not treat a host name that starts with https as ssl" do
+      uri = HTTParty.normalize_base_uri('httpstat.us')
+      expect(uri).to eq('http://httpstat.us')
+    end
+
     it 'should not modify the parameter' do
       uri = 'http://api.foobar.com'
       HTTParty.normalize_base_uri(uri)
