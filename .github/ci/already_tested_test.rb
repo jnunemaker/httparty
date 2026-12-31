@@ -33,7 +33,7 @@ pulls.pop
 
 [
   [pr, "merged_at", nil], [pr, "merge_commit_sha", "older"],
-  [pr["base"], "ref", "other"], [pr["head"], "ref", "main"],
+  [pr["base"], "ref", "other"],
   [pr["head"]["repo"], "full_name", "fork/app"],
   [run, "status", "in_progress"], [run, "conclusion", "failure"],
   [run, "head_sha", "old"], [run, "head_branch", "different"],
@@ -46,5 +46,9 @@ pulls.pop
 
   object[key] = original
 end
+
+pr["head"]["ref"] = "main"
+run["head_branch"] = "main"
+raise "default branch head" if check.call
 
 puts "CI reuse checks passed"
