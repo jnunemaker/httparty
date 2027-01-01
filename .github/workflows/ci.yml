@@ -3,7 +3,35 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  already-tested:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    continue-on-error: true
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      tested: ${{ steps.check.outputs.tested }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: .github/ci
+      - name: Check for a passing run on the same files
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Warm shared caches on the default branch when dependencies change.
+          git diff --quiet --no-renames HEAD^ HEAD -- Gemfile '*.gemspec' || exit 0
+          timeout 30s ruby .github/ci/already_tested.rb >> "$GITHUB_OUTPUT"
+
   build:
+    needs: already-tested
+    if: ${{ !cancelled() && needs.already-tested.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -25,5 +53,8 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true # Run "bundle install", and cache the result automatically.
+      - name: Test CI reuse rules
+        if: matrix.ruby == '3.3'
+        run: ruby .github/ci/already_tested_test.rb
       - name: Run Rake
         run: bundle exec rake
