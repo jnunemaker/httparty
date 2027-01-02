@@ -214,7 +214,11 @@ module HTTParty
     end
 
     def ssl_implied?(uri)
-      uri.port == 443 || uri.scheme == 'https'
+      scheme = uri.scheme&.downcase
+      # An explicit http scheme wins over the port: a plain HTTP service
+      # can listen on 443, and forcing TLS breaks it. The port heuristic
+      # only applies when the URI carries no scheme at all.
+      scheme == 'https' || (scheme.nil? && uri.port == 443)
     end
 
     def verify_ssl_certificate?

@@ -131,6 +131,11 @@ RSpec.describe HTTParty::ConnectionAdapter do
           it { is_expected.to use_ssl }
         end
 
+        context "http scheme on port 443" do
+          let(:uri) { URI 'http://api.foo.com:443/v1' }
+          it { is_expected.not_to use_ssl }
+        end
+
         context "https scheme with default port" do
           it { is_expected.to use_ssl }
         end
